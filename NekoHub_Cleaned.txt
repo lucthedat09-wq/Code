@@ -1,0 +1,537 @@
+-- Neko Hub V5 (Cleaned Luau)
+if not game:IsLoaded() then
+	game.Loaded:Wait()
+end
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+
+local LocalPlayer = Players.LocalPlayer
+local setclipboard = setclipboard or toclipboard or print
+
+-- Base URL
+local BASE_URL = "https://raw.githubusercontent.com/melanie198686-tech/PendulumHubV5/refs/heads/main/"
+
+-- Theme colors
+local Theme = {
+	Dark = Color3.fromRGB(169, 43, 88),
+	Panel = Color3.fromRGB(197, 52, 103),
+	Tab = Color3.fromRGB(194, 53, 100),
+	TabOn = Color3.fromRGB(226, 84, 128),
+	TabText = Color3.fromRGB(234, 234, 234),
+	Entry = Color3.fromRGB(167, 44, 88),
+	EntryHov = Color3.fromRGB(141, 33, 71),
+	EntryDn = Color3.fromRGB(122, 26, 60),
+	White = Color3.fromRGB(255, 255, 255),
+}
+
+-- Fonts
+local function createFont(family, weight)
+	return Font.new("rbxasset://fonts/families/" .. family .. ".json", weight or Enum.FontWeight.Regular)
+end
+
+local Fonts = {
+	Title = createFont("ComicNeueAngular", Enum.FontWeight.Bold),
+	Entry = createFont("Jura", Enum.FontWeight.Bold),
+	Tab = createFont("Arial"),
+	Ver = createFont("FredokaOne"),
+	Hello = createFont("SourceSansPro", Enum.FontWeight.Bold),
+	Credit = createFont("SourceSansPro", Enum.FontWeight.SemiBold),
+}
+
+-- Utils
+local function create(class, props, parent)
+	local obj = Instance.new(class)
+	for k, v in pairs(props) do
+		obj[k] = v
+	end
+	obj.Parent = parent
+	return obj
+end
+
+local function tween(obj, time, goals)
+	TweenService:Create(obj, TweenInfo.new(time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goals):Play()
+end
+
+local function corner(obj, radius)
+	create("UICorner", { CornerRadius = UDim.new(0, radius) }, obj)
+end
+
+local function loadScript(url)
+	local success, err = pcall(function()
+		loadstring(game:HttpGet(url))()
+	end)
+	if not success then
+		warn("[Neko Hub] " .. url .. " -> " .. tostring(err))
+	end
+end
+
+local function playNotifySound()
+	loadScript(BASE_URL .. "Notify%20Sound")
+end
+
+-- Button action helpers
+local function makeCopyAction(text)
+	return function(button)
+		setclipboard(text)
+		local old = button.Text
+		button.Text = "Copied!"
+		task.wait(1.2)
+		button.Text = old
+	end
+end
+
+local function makeLoadAction(fileName)
+	return function()
+		loadScript(BASE_URL .. fileName)
+	end
+end
+
+local function makeLoadWithSound(fileName)
+	return function()
+		playNotifySound()
+		loadScript(BASE_URL .. fileName)
+	end
+end
+
+local function makeRigAwareLoad(r15File, r6File)
+	return function()
+		playNotifySound()
+		local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		local file = (humanoid and humanoid.RigType == Enum.HumanoidRigType.R15) and r15File or r6File
+		loadScript(BASE_URL .. file)
+	end
+end
+
+local function makeComingSoonOrLoad(url)
+	return function(button)
+		if url == "" then
+			local old = button.Text
+			button.Text = "Coming soon"
+			task.wait(1.2)
+			button.Text = old
+			return
+		end
+		playNotifySound()
+		loadScript(url)
+	end
+end
+
+-- Tabs & buttons data
+local TabsData = {
+	{
+		Name = "Tab1",
+		Buttons = {
+			{ "Dress Neko", makeLoadAction("vneko.lua") },
+			{ "Furry Neko", makeLoadWithSound("FurryNeko.lua") },
+			{ "Neko Animations", makeLoadWithSound("neko.lua") },
+			{ "Cone Neko", makeLoadWithSound("coneneko.lua") },
+			{ "Nike Neko", makeLoadWithSound("nikeneko.lua") },
+			{ "Cerbeus Neko", makeLoadWithSound("cerbeusneko.lua") },
+			{ "Bunny Neko V7", makeLoadWithSound("bunnyneko.lua") },
+			{ "Miku Neko", makeLoadWithSound("mikuneko.lua") },
+		},
+	},
+	{
+		Name = "Tab2",
+		Buttons = {
+			{ "White Neko", makeRigAwareLoad("R15%20Neko%20v4.lua", "nekov4.lua") },
+			{ "Big Neko", makeLoadWithSound("nekov5.lua") },
+			{ "Emo Neko", makeRigAwareLoad("R15%20Emo%20neko.lua", "Nekov6.lua") },
+			{ "Neko Veil", makeRigAwareLoad("R15%20Neko%20veil.lua", "Neko%20veil.lua") },
+			{ "Neko Femboy", makeLoadWithSound("Pandora%20Neko.lua") },
+			{ "Snow Fox Neko", makeComingSoonOrLoad(BASE_URL .. "snowfox.lua") },
+			{ "Goth Mommy Neko", makeComingSoonOrLoad(BASE_URL .. "gothmommy.lua") },
+		},
+	},
+	{
+		Name = "Settings",
+		Buttons = {
+			{ "Pendulum Fling NEW", makeLoadAction("Touchfling.lua") },
+			{ "Old Fling", makeLoadAction("oldflingtouch") },
+			{
+				"Mobile Neko Controls",
+				function()
+					loadScript("https://raw.githubusercontent.com/melanie198686-tech/rizz/refs/heads/main/nekocontrollsv2.lua")
+				end,
+			},
+			{ "Joystick Movement", makeLoadAction("joystick%20movement.lua") },
+		},
+	},
+	{
+		Name = "Credits",
+		Buttons = {
+			{ "Check the discord server for more information" },
+			{ "Entire hub by ellernate.lol" },
+			{ "My alt account is pandora.lol" },
+			{ "Join The Discord Below!" },
+			{ "Copy Discord Invite", makeCopyAction("https://discord.gg/m7WEQMApp") },
+			{ "Copy License", makeCopyAction("github.com/Sanchez531/Pendulum-Hubs-Source/blob/main/LICENSE.md") },
+			{ "Current version: V5" },
+		},
+	},
+}
+
+-- GUI
+local parentGui = (gethui and gethui()) or CoreGui
+local old = parentGui:FindFirstChild("NekoHub")
+if old then
+	old:Destroy()
+end
+
+local screenGui = create("ScreenGui", {
+	Name = "NekoHub",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	DisplayOrder = 999,
+}, parentGui)
+
+local ROOT_SIZE = UDim2.fromOffset(380, 336)
+local COLLAPSED_SIZE = UDim2.fromOffset(380, 46)
+local PANEL_HEIGHT = 336 - 46 - 34
+
+local root = create("Frame", {
+	Name = "Root",
+	Size = ROOT_SIZE,
+	Position = UDim2.new(0.5, -190, 0.5, -168),
+	BackgroundTransparency = 1,
+}, screenGui)
+
+local main = create("Frame", {
+	Name = "Main",
+	Size = ROOT_SIZE,
+	BackgroundColor3 = Theme.Dark,
+	BorderSizePixel = 0,
+	ClipsDescendants = true,
+}, root)
+corner(main, 5)
+
+-- Header
+local header = create("Frame", {
+	Name = "Header",
+	Size = UDim2.new(1, 0, 0, 46),
+	BackgroundTransparency = 1,
+}, main)
+
+local titleContainer = create("Frame", {
+	Size = UDim2.new(1, -60, 1, 0),
+	Position = UDim2.fromOffset(12, 0),
+	BackgroundTransparency = 1,
+}, header)
+
+create("UIListLayout", {
+	FillDirection = Enum.FillDirection.Horizontal,
+	VerticalAlignment = Enum.VerticalAlignment.Center,
+	Padding = UDim.new(0, 6),
+}, titleContainer)
+
+create("TextLabel", {
+	Size = UDim2.fromOffset(0, 28),
+	AutomaticSize = Enum.AutomaticSize.X,
+	BackgroundTransparency = 1,
+	Text = "Neko Hub",
+	TextColor3 = Theme.White,
+	TextSize = 22,
+	FontFace = Fonts.Title,
+	LayoutOrder = 1,
+}, titleContainer)
+
+create("TextLabel", {
+	Size = UDim2.fromOffset(0, 28),
+	AutomaticSize = Enum.AutomaticSize.X,
+	BackgroundTransparency = 1,
+	Text = "Made by ellernate.lol",
+	TextColor3 = Theme.White,
+	TextTransparency = 0.47,
+	TextSize = 11,
+	TextYAlignment = Enum.TextYAlignment.Bottom,
+	FontFace = Fonts.Title,
+	LayoutOrder = 2,
+}, titleContainer)
+
+local closeBtn = create("ImageButton", {
+	Name = "Close",
+	Size = UDim2.fromOffset(30, 26),
+	Position = UDim2.new(1, -40, 0.5, -13),
+	BackgroundTransparency = 1,
+	Image = "rbxassetid://12323570774",
+	ScaleType = Enum.ScaleType.Fit,
+	ZIndex = 3,
+}, header)
+
+-- Panel + Tabs
+local panel = create("Frame", {
+	Name = "Panel",
+	Size = UDim2.new(1, -86, 0, PANEL_HEIGHT),
+	Position = UDim2.fromOffset(86, 46),
+	BackgroundColor3 = Theme.Panel,
+	BorderSizePixel = 0,
+}, main)
+
+local tabsFrame = create("Frame", {
+	Name = "Tabs",
+	Size = UDim2.fromOffset(86, PANEL_HEIGHT),
+	Position = UDim2.fromOffset(0, 46),
+	BackgroundTransparency = 1,
+}, main)
+
+create("UIListLayout", {
+	Padding = UDim.new(0, 9),
+	HorizontalAlignment = Enum.HorizontalAlignment.Center,
+}, tabsFrame)
+
+create("UIPadding", {
+	PaddingTop = UDim.new(0, 8),
+}, tabsFrame)
+
+-- Footer
+local footer = create("Frame", {
+	Name = "Footer",
+	Size = UDim2.new(1, 0, 0, 34),
+	Position = UDim2.fromOffset(0, 46 + PANEL_HEIGHT),
+	BackgroundTransparency = 1,
+}, main)
+
+create("TextLabel", {
+	Name = "Version",
+	Size = UDim2.fromOffset(0, 34),
+	AutomaticSize = Enum.AutomaticSize.X,
+	Position = UDim2.fromOffset(10, 0),
+	BackgroundTransparency = 1,
+	Text = "V4",
+	TextColor3 = Theme.White,
+	TextSize = 21,
+	FontFace = Fonts.Ver,
+}, footer)
+
+create("ImageLabel", {
+	Name = "Heart",
+	Size = UDim2.fromOffset(24, 24),
+	Position = UDim2.new(0, 46, 0.5, -12),
+	BackgroundTransparency = 1,
+	Image = "rbxassetid://12146777395",
+	ScaleType = Enum.ScaleType.Fit,
+}, footer)
+
+local avatar = create("ImageLabel", {
+	Size = UDim2.fromOffset(24, 24),
+	Position = UDim2.new(1, -34, 0.5, -12),
+	BackgroundColor3 = Theme.EntryHov,
+	BorderSizePixel = 0,
+	Image = "rbxthumb://type=AvatarHeadShot&id=" .. LocalPlayer.UserId .. "&w=150&h=150",
+}, footer)
+corner(avatar, 24)
+
+task.spawn(function()
+	local ok, content = pcall(function()
+		return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+	end)
+	if ok and content then
+		avatar.Image = content
+	end
+end)
+
+create("TextLabel", {
+	Size = UDim2.new(0, 170, 1, 0),
+	Position = UDim2.new(1, -210, 0, 0),
+	BackgroundTransparency = 1,
+	Text = "Hello, " .. LocalPlayer.DisplayName,
+	TextColor3 = Theme.White,
+	TextSize = 14,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	TextTruncate = Enum.TextTruncate.AtEnd,
+	FontFace = Fonts.Hello,
+}, footer)
+
+-- Kitty decoration
+create("ImageLabel", {
+	Name = "Kitty",
+	Size = UDim2.fromOffset(62, 46),
+	Position = UDim2.new(1, -74, 0, -36),
+	BackgroundTransparency = 1,
+	Image = "rbxassetid://12140499119",
+	ScaleType = Enum.ScaleType.Fit,
+	Interactable = false,
+	ZIndex = 5,
+}, root)
+
+-- Build tabs
+local contentFrames = {}
+local tabButtons = {}
+
+local function switchTab(index)
+	for i, frame in ipairs(contentFrames) do
+		frame.Visible = (i == index)
+		tabButtons[i]:SetAttribute("On", i == index)
+		tween(tabButtons[i], 0.12, {
+			BackgroundColor3 = (i == index) and Theme.TabOn or Theme.Tab,
+		})
+	end
+end
+
+for i, tabInfo in ipairs(TabsData) do
+	local tabBtn = create("TextButton", {
+		Size = UDim2.fromOffset(70, 34),
+		BackgroundColor3 = Theme.Tab,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Text = tabInfo.Name,
+		TextColor3 = Theme.TabText,
+		TextSize = 16,
+		FontFace = Fonts.Tab,
+	}, tabsFrame)
+	corner(tabBtn, 5)
+
+	tabBtn.MouseButton1Click:Connect(function()
+		switchTab(i)
+	end)
+
+	tabBtn.MouseEnter:Connect(function()
+		if not tabBtn:GetAttribute("On") then
+			tween(tabBtn, 0.1, { BackgroundColor3 = Theme.TabOn })
+		end
+	end)
+
+	tabBtn.MouseLeave:Connect(function()
+		if not tabBtn:GetAttribute("On") then
+			tween(tabBtn, 0.1, { BackgroundColor3 = Theme.Tab })
+		end
+	end)
+
+	tabButtons[i] = tabBtn
+
+	local content = create("ScrollingFrame", {
+		Size = UDim2.new(1, -16, 1, -16),
+		Position = UDim2.fromOffset(8, 8),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 3,
+		ScrollBarImageColor3 = Color3.fromRGB(255, 190, 210),
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		Visible = false,
+	}, panel)
+
+	create("UIListLayout", {
+		Padding = UDim.new(0, 8),
+	}, content)
+
+	create("UIPadding", {
+		PaddingRight = UDim.new(0, 6),
+	}, content)
+
+	contentFrames[i] = content
+
+	for _, entry in ipairs(tabInfo.Buttons) do
+		local title, action = entry[1], entry[2]
+
+		if action then
+			local btn = create("TextButton", {
+				Size = UDim2.new(1, 0, 0, 35),
+				BackgroundColor3 = Theme.Entry,
+				BorderSizePixel = 0,
+				AutoButtonColor = false,
+				Text = title,
+				TextColor3 = Theme.White,
+				TextSize = 21,
+				FontFace = Fonts.Entry,
+			}, content)
+			corner(btn, 4)
+
+			btn.MouseEnter:Connect(function()
+				tween(btn, 0.1, { BackgroundColor3 = Theme.EntryHov })
+			end)
+			btn.MouseLeave:Connect(function()
+				tween(btn, 0.1, { BackgroundColor3 = Theme.Entry })
+			end)
+			btn.MouseButton1Down:Connect(function()
+				tween(btn, 0.06, { BackgroundColor3 = Theme.EntryDn })
+			end)
+			btn.MouseButton1Up:Connect(function()
+				tween(btn, 0.1, { BackgroundColor3 = Theme.EntryHov })
+			end)
+			btn.MouseButton1Click:Connect(function()
+				task.spawn(action, btn)
+			end)
+		else
+			create("TextLabel", {
+				Size = UDim2.new(1, 0, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				Text = title,
+				TextColor3 = Theme.White,
+				TextSize = 15,
+				TextWrapped = true,
+				FontFace = Fonts.Credit,
+			}, content)
+		end
+	end
+end
+
+switchTab(1)
+
+-- Collapse / Expand
+local collapsed = false
+closeBtn.MouseButton1Click:Connect(function()
+	collapsed = not collapsed
+	tween(main, 0.2, {
+		Size = collapsed and COLLAPSED_SIZE or ROOT_SIZE,
+	})
+end)
+
+local function scaleClose(w, h)
+	tween(closeBtn, 0.1, {
+		Size = UDim2.fromOffset(w, h),
+		Position = UDim2.new(1, -(w + 10), 0.5, -h / 2),
+	})
+end
+
+closeBtn.MouseEnter:Connect(function()
+	scaleClose(34, 30)
+end)
+closeBtn.MouseLeave:Connect(function()
+	scaleClose(30, 26)
+end)
+
+-- Toggle UI (LeftShift + L)
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.L and UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+		screenGui.Enabled = not screenGui.Enabled
+	end
+end)
+
+-- Drag
+local dragging = false
+local dragStart, startPos
+
+header.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = root.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStart
+		root.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
